@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="style.css" rel="stylesheet">
+    <link href="/bootstrap/bootstrap-grid.min.css" rel="stylesheet">
+    <title>Поверинов И.В.</title>
+</head>
+<body>
+    <main>
+        <section>
+            <h2>Поверинов И.В. ИДБ-22-10. САПР-ПРЕДПРОЦЕССОР</h2>
+            <h2>Стержни</h2>
+            <div class="row justify-content-start">
+                <div class="col-2"><span>№ стержня</span></div>
+                <div class="col-2"><span>L</span></div>
+                <div class="col-2"><span>А</span></div>
+                <div class="col-2"><span>σ</span></div>
+                <div class="col-2"><span>E</span></div>
+            </div>  
+            <form>
+                <div class="kernel-list">
+                    <div class="row justify-content-start kernel">
+                        <div class="col-2"><input type="number" class="kernel-number"></div>
+                        <div class="col-2"><input type="number" class="length check-error"></div>
+                        <div class="col-2"><input type="number" class="square check-error"></div>
+                        <div class="col-2"><input type="number" class="sigma check-error"></div>
+                        <div class="col-2"><input type="number" class="e check-error" ></div>
+                    </div>
+                </div>
+                <button id="add-kernel">+</button>
+            </form>
+        </section>
+        <section>
+            <h2>Опоры</h2>
+            <div class="row justify-content-start">
+                <form>
+                    <div class="col-3">
+                        <input type="checkbox" id="left" name="left">
+                        <label for="left">Левая опора</label>
+                    </div>
+                    <div class="col-3">
+                        <input type="checkbox" id="right" name="right">
+                        <label for="right">Правая опора</label>
+                    </div>
+                </form>
+            </div>
+        </section>
+        <section>
+            <h2>Нагрузки</h2>
+            <p>Распределенные нагрузки</p>
+            <div class="row justify-content-start">
+                <div class="col-3"><span>Номер стержня</span></div>
+                <div class="col-3"><span>q</span></div>
+            </div>
+            <form action="">
+                <div class="Q-list"></div>
+                <button id="add-Q">+</button>
+            </form>
+            <p>Сосредоточенные нагрузки</p>
+            <div class="row justify-content-start">
+                <div class="col-3"><span>Номер стержня</span></div>
+                <div class="col-3"><span>F</span></div>
+            </div>
+            <form action="">
+                <div class="F-list"></div>
+                <button id="add-F">+</button>
+            </form>
+        </section>
+        <footer>
+            <button id="draw-kernels">Нарисовать</button>
+            <button id="Save">Сохранить</button>
+            <button id="Load">Загрузить</button>
+            <input id='filein' type="file"> 
+        </footer>
+        <canvas id="kernels-canvas" width="1200" height="600"></canvas>
+    </main>
+    <script src="script.js"></script>
+
+</body>
+</html>
