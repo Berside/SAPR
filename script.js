@@ -274,7 +274,7 @@ drawBtn.addEventListener('click', e => {
             for (let i = 200; i<canvasK.height-200; i=i+20){
                 context.beginPath();
                 context.moveTo(qx, i);
-                context.lineTo(qx+20, i+10);
+                context.lineTo(qx+20, (i-10));
                 context.stroke();
             }
     }
@@ -424,7 +424,7 @@ drawBtn.addEventListener('click', e => {
             for (let i = 200; i<canvasK.height-200; i=i+20){
                 context.beginPath();
                 context.moveTo(qx, i);
-                context.lineTo(qx+20, i+10);
+                context.lineTo(qx+20, (i-10));
                 context.stroke();
             }
     }
