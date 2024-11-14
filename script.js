@@ -16,8 +16,10 @@ let triger = 0;
 let ready = 0;
 let Kernels = [];
 let Fpowers = [];
+let Fcheck = [];
 let FILEtR = 0;
 let F = [];
+let FCH = [];
 class Kernel {
     constructor(Elem) {
         this.leftCheck = leftCheck.checked;
@@ -105,12 +107,18 @@ function readyForJob() {
     elem = document.querySelector('.F-list').lastElementChild 
     if (elem != null){
         F[elem.querySelector('.f-number').value - 1] = elem.querySelector('.f-val').value;
+        Fcheck[elem.querySelector('.f-number').value - 1] = elem.querySelector('.f-check').value;
     }
     for (let i = 0; i < F.length; i++){
         if (F[i] == null){
             F[i] = 0;
         }
-    }
+    }  
+    for (let i = 0; i < Fcheck.length; i++){
+        if (Fcheck[i] == null){
+            Fcheck[i] = 3;
+        }
+    }   
 }
 
 drawBtn.addEventListener('click', e => {
@@ -125,7 +133,8 @@ drawBtn.addEventListener('click', e => {
         context.moveTo(20, canvasK.height/2);
         context.lineTo(canvasK.width-20, canvasK.height/2);
         context.stroke();
-        qx=20
+        qx=20;
+        ab = 20;
         for (let i = 0; i<Kernels.length; i++) {
             context.fillStyle = 'white';
             context.font = "16pt Arial";
@@ -134,28 +143,58 @@ drawBtn.addEventListener('click', e => {
             context.fillText(`${Kernels[i].N}`, qx+Kernels[i].L/2*60, 295);
             console.log(Kernels[i].Q)
             console.log(Kernels.length)
-            if (F[i] > 0) {
-                context.strokeStyle = 'red'; 
-                    context.beginPath();
-                    context.moveTo(qx+20, canvasK.height/2);
-                    context.lineTo(qx+10, canvasK.height/2-20);
-                    context.stroke();
-                    context.beginPath();
-                    context.moveTo(qx+20, canvasK.height/2);
-                    context.lineTo(qx+10, canvasK.height/2+20);
-                    context.stroke();
-            }
-            if (F[i] < 0) {
-                
+            console.log(Fcheck);
+            if (Fcheck[i] === '1') {
+                console.log('Зашел в if')
+                ab+= Kernels[i].L*80;   
+                if (F[i] > 0) {
                     context.strokeStyle = 'red'; 
-                    context.beginPath();
-                    context.moveTo(qx-15, canvasK.height/2);
-                    context.lineTo(qx-5, canvasK.height/2-10);
-                    context.stroke();
-                    context.beginPath();
-                    context.moveTo(qx-15, canvasK.height/2);
-                    context.lineTo(qx-5, canvasK.height/2+10);
-                    context.stroke();
+                        context.beginPath();
+                        context.moveTo(ab+20, canvasK.height/2);
+                        context.lineTo(ab+10, canvasK.height/2-20);
+                        context.stroke();
+                        context.beginPath();
+                        context.moveTo(ab+20, canvasK.height/2);
+                        context.lineTo(ab+10, canvasK.height/2+20);
+                        context.stroke();
+                }
+                if (F[i] < 0) {
+                    
+                        context.strokeStyle = 'red'; 
+                        context.beginPath();
+                        context.moveTo(ab-15, canvasK.height/2);
+                        context.lineTo(ab-5, canvasK.height/2-10);
+                        context.stroke();
+                        context.beginPath();
+                        context.moveTo(ab-15, canvasK.height/2);
+                        context.lineTo(ab-5, canvasK.height/2+10);
+                        context.stroke();
+                }
+                ab = 20;
+            } else {
+                if (F[i] > 0) {
+                    context.strokeStyle = 'red'; 
+                        context.beginPath();
+                        context.moveTo(qx+20, canvasK.height/2);
+                        context.lineTo(qx+10, canvasK.height/2-20);
+                        context.stroke();
+                        context.beginPath();
+                        context.moveTo(qx+20, canvasK.height/2);
+                        context.lineTo(qx+10, canvasK.height/2+20);
+                        context.stroke();
+                }
+                if (F[i] < 0) {
+                    
+                        context.strokeStyle = 'red'; 
+                        context.beginPath();
+                        context.moveTo(qx-15, canvasK.height/2);
+                        context.lineTo(qx-5, canvasK.height/2-10);
+                        context.stroke();
+                        context.beginPath();
+                        context.moveTo(qx-15, canvasK.height/2);
+                        context.lineTo(qx-5, canvasK.height/2+10);
+                        context.stroke();
+                }
             }
             if (Kernels[i].Q > 0){
                 for (let j = qx+10; j<=qx+Kernels[i].L*80; j=j+25){
@@ -182,6 +221,7 @@ drawBtn.addEventListener('click', e => {
                     context.stroke();
                 }
             }
+            ab+=Kernels[i].L*80;
             qx+=Kernels[i].L*80;
         }
         if (F[F.length - 1] > 0 && F.length===Kernels.length+1) {
@@ -206,6 +246,11 @@ drawBtn.addEventListener('click', e => {
                 context.lineTo(qx+15, canvasK.height/2+10);
                 context.stroke();
         }
+        if (leftCheck.checked === false && rightCheck.checked === false) {
+            alert('Нет опоры!')
+            return 0;
+        }
+
 
         if (leftCheck.checked) {
             context.strokeStyle = 'white'; 
@@ -243,34 +288,64 @@ drawBtn.addEventListener('click', e => {
         context.lineTo(canvasK.width-20, canvasK.height/2);
         context.stroke();
         qx=20
+        ab = 20
         for (let i = 0; i<Kernels.length; i++) {
             context.fillStyle = 'white';
             context.font = "16pt Arial";
             context.strokeStyle = 'white'; 
             context.strokeRect(qx, canvasK.height/2-Kernels[i].kernel.A*60/2, Kernels[i].kernel.L*80, Kernels[i].kernel.A*60);
             context.fillText(`${Kernels[i].kernel.N}`, qx+Kernels[i].kernel.L/2*60, 295);
-            if (F[i] > 0) {
-                context.strokeStyle = 'red'; 
-                    context.beginPath();
-                    context.moveTo(qx+20, canvasK.height/2);
-                    context.lineTo(qx+10, canvasK.height/2-20);
-                    context.stroke();
-                    context.beginPath();
-                    context.moveTo(qx+20, canvasK.height/2);
-                    context.lineTo(qx+10, canvasK.height/2+20);
-                    context.stroke();
-            }
-            if (F[i] < 0) {
-                
+            console.log(FCH);
+            if (FCH[i] === '1'){
+                ab += Kernels[i].kernel.L*80
+                if (F[i] > 0) {
                     context.strokeStyle = 'red'; 
-                    context.beginPath();
-                    context.moveTo(qx-15, canvasK.height/2);
-                    context.lineTo(qx-5, canvasK.height/2-10);
-                    context.stroke();
-                    context.beginPath();
-                    context.moveTo(qx-15, canvasK.height/2);
-                    context.lineTo(qx-5, canvasK.height/2+10);
-                    context.stroke();
+                        context.beginPath();
+                        context.moveTo(ab+20, canvasK.height/2);
+                        context.lineTo(ab+10, canvasK.height/2-20);
+                        context.stroke();
+                        context.beginPath();
+                        context.moveTo(ab+20, canvasK.height/2);
+                        context.lineTo(ab+10, canvasK.height/2+20);
+                        context.stroke();
+                }
+                if (F[i] < 0) {
+                    
+                        context.strokeStyle = 'red'; 
+                        context.beginPath();
+                        context.moveTo(ab-15, canvasK.height/2);
+                        context.lineTo(ab-5, canvasK.height/2-10);
+                        context.stroke();
+                        context.beginPath();
+                        context.moveTo(ab-15, canvasK.height/2);
+                        context.lineTo(ab-5, canvasK.height/2+10);
+                        context.stroke();
+                }
+                ab = 20;
+            } else {
+                if (F[i] > 0) {
+                    context.strokeStyle = 'red'; 
+                        context.beginPath();
+                        context.moveTo(ab+20, canvasK.height/2);
+                        context.lineTo(ab+10, canvasK.height/2-20);
+                        context.stroke();
+                        context.beginPath();
+                        context.moveTo(ab+20, canvasK.height/2);
+                        context.lineTo(ab+10, canvasK.height/2+20);
+                        context.stroke();
+                }
+                if (F[i] < 0) {
+                    
+                        context.strokeStyle = 'red'; 
+                        context.beginPath();
+                        context.moveTo(ab-15, canvasK.height/2);
+                        context.lineTo(ab-5, canvasK.height/2-10);
+                        context.stroke();
+                        context.beginPath();
+                        context.moveTo(ab-15, canvasK.height/2);
+                        context.lineTo(ab-5, canvasK.height/2+10);
+                        context.stroke();
+                }
             }
             if (Kernels[i].kernel.Q > 0){
                 for (let j = qx+10; j<=qx+Kernels[i].kernel.L*80; j=j+25){
@@ -297,6 +372,7 @@ drawBtn.addEventListener('click', e => {
                     context.stroke();
                 }
             }
+            ab+=Kernels[i].kernel.L*80;
             qx+=Kernels[i].kernel.L*80;
         }
         if (F[F.length - 1] > 0 && F.length===Kernels.length+1) {
@@ -320,6 +396,10 @@ drawBtn.addEventListener('click', e => {
                 context.moveTo(qx, canvasK.height/2);
                 context.lineTo(qx+15, canvasK.height/2+10);
                 context.stroke();
+        }
+        if (leftCheck.checked === false && rightCheck.checked === false) {
+            alert('Нет опоры!')
+            return 0;
         }
 
         if (leftCheck.checked) {
@@ -407,7 +487,8 @@ addFBtn.addEventListener('click', (e) => {
     elem = document.querySelector('.F-list').lastElementChild
     if (ftriger != 0){
         F[elem.querySelector('.f-number').value - 1] = elem.querySelector('.f-val').value;
-    }
+        Fcheck[elem.querySelector('.f-number').value - 1] = elem.querySelector('.f-check').value;
+    } 
     if ( !ftriger ){ ftriger = 1; }
     FList.insertAdjacentHTML('beforeend',
     `<div class="row justify-content-start f">
@@ -416,6 +497,9 @@ addFBtn.addEventListener('click', (e) => {
     </div>
     <div class="col-2">
         <input type="number" class="f-val" value='1'>
+    </div>
+    <div class="col-2">
+        <input type="number" class="f-check" value='0'>
     </div>
     </div>`);
 });
@@ -438,12 +522,19 @@ function serializeState() {
     const fValues = F;
     const leftCheck1 = leftCheck.checked
     const rightCheck1 = rightCheck.checked
+    const FcheckV = Fcheck;
+    for (let i = 0; i < FcheckV.length; i++){
+        if (FcheckV[i] == null){
+            FcheckV[i] = 3;
+        }
+    }  
     return {
         kernels: kernels,
         qValues: qValues,
         fValues: fValues,
         leftCheck: leftCheck1,
-        rightCheck: rightCheck1
+        rightCheck: rightCheck1,
+        FcheckV:FcheckV
     };
 }
 function downloadAsFile(blob, filename) {
@@ -564,6 +655,8 @@ function updateUI() {
 
     const FList = document.querySelector('.F-list');
     FList.innerHTML = '';
+    FCH = loadedData.FcheckV
+    console.log(FCH)
     loadedData.fValues.forEach((fValue, index) => {
         const fElement = document.createElement('div');
         fElement.className = 'row justify-content-start f';
@@ -575,6 +668,10 @@ function updateUI() {
         valueInput.className = 'f-val';
         valueInput.value = Number(fValue);
         fElement.appendChild(valueInput);
+        const Сheck = document.createElement('input');
+        Сheck.className = 'f-check';
+        Сheck.value = FCH[index];
+        fElement.appendChild(Сheck);
         FList.appendChild(fElement);
     });
     leftCheck.checked = loadedData.leftCheck;
@@ -605,4 +702,3 @@ function updateUI() {
         Kernels.push(...kernels);
     }
 }
-

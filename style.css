@@ -107,7 +107,8 @@ button:hover {
 .q-number,
 .q-val,
 .f-number,
-.f-val {
+.f-val,
+.f-check {
     width: 100%;
     padding: 8px;
     border: 1px solid #555;
