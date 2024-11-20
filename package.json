@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "big.js": "^6.2.2",
     "file-saver": "^2.0.5"
-  }
+  },
+  "type": "module"
 }
+

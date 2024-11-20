@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="style.css" rel="stylesheet">
     <link href="/bootstrap/bootstrap-grid.min.css" rel="stylesheet">
+    <script src='/node_modules/big.js/big.js'></script>
     <title>Поверинов И.В.</title>
 </head>
 <body>
@@ -70,6 +71,7 @@
             </form>
         </section>
         <footer>
+            <button id="delta1">Подсчитать дельту</button>
             <button id="draw-kernels">Нарисовать</button>
             <button id="Save">Сохранить</button>
             <button id="Load">Загрузить</button>
@@ -77,7 +79,6 @@
         </footer>
         <canvas id="kernels-canvas" width="1600" height="500"></canvas>
     </main>
-    <script src="script.js"></script>
-
+    <script type='module' src="script.js"></script>
 </body>
 </html>
