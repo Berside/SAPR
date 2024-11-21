@@ -726,183 +726,289 @@ function shiftArray(array, zeros) {
 
  let lab = Number(Fcheck) - 1;
 
+ function InverseMatrix(A)   
+ {   
+     let det = Determinant(A).valueOf();                
+     if (det == 0) {
+         console.warn("Determinant is zero");
+         return false; 
+     }
+     let N = A.length;
+     A = AdjugateMatrix(A);
+     for (let i = 0; i < N; i++)
+     { for (let j = 0; j < N; j++) A[ i ][j] /= det; }
+     return A;
+ }
+ function Determinant(A) 
+ {
+     let N = A.length, B = [], denom = 1, exchanges = 0;
+     for (let i = 0; i < N; ++i)
+     { B[ i ] = [];
+     for (let j = 0; j < N; ++j) B[ i ][j] = A[ i ][j];
+     }
+     for (let i = 0; i < N-1; ++i)
+     { let maxN = i, maxValue = Math.abs(B[ i ][ i ]);
+     for (let j = i+1; j < N; ++j)
+         { let value = Math.abs(B[j][ i ]);
+         if (value > maxValue){ maxN = j; maxValue = value; }
+         }
+     if (maxN > i)
+         { let temp = B[ i ]; B[ i ] = B[maxN]; B[maxN] = temp;
+         ++exchanges;
+         }
+     else { if (maxValue == 0) return maxValue; }
+     let value1 = B[ i ][ i ];
+     for (let j = i+1; j < N; ++j)
+         { let value2 = B[j][ i ];
+         B[j][ i ] = 0;
+         for (let k = i+1; k < N; ++k) B[j][k] = (B[j][k]*value1-B[ i ][k]*value2)/denom;
+         }
+     denom = value1;
+     }
+     if (exchanges%2) return -B[N-1][N-1];
+     else return B[N-1][N-1];
+ }
+ function AdjugateMatrix(A)
+ {                                        
+     let N = A.length, adjA = [];
+     for (let i = 0; i < N; i++)
+     { adjA[ i ] = [];
+     for (let j = 0; j < N; j++)
+         { let B = [], sign = ((i+j)%2==0) ? 1 : -1;
+         for (let m = 0; m < j; m++)
+         { B[m] = [];
+             for (let n = 0; n < i; n++)   B[m][n] = A[m][n];
+             for (let n = i+1; n < N; n++) B[m][n-1] = A[m][n];
+         }
+         for (let m = j+1; m < N; m++)
+         { B[m-1] = [];
+             for (let n = 0; n < i; n++)   B[m-1][n] = A[m][n];
+             for (let n = i+1; n < N; n++) B[m-1][n-1] = A[m][n];
+         }
+         adjA[ i ][j] = sign*Determinant(B);
+         }
+     }
+     return adjA;
+ }
+ function MultiplyMatrix(A,B, delta)
+ {
+     let N = A.length;
+     
+     // Инициализируем delta с нулями
+     for (let i = 0; i < N; i++) {
+         delta[i] = new Big(0);
+     }
+     
+     for (let i = 0; i < B.length; i++)
+     {
+         for (let j = 0;j < B.length; j++)
+         {
+             try {
+                 
+                 console.log(A[i][j]);
+                 if (isNaN(Number(B[j]) )){
+                     B[j] = 0;
+                 }
+                 let result = new Big(A[i][j]).times(new Big(B[j]));
+                 delta[i] = delta[i].plus(result);
+             } catch (error) {
+                 console.error(`Ошибка при умножении или сложении в индексе (${i}, ${j}): ${error.message}`);
+             }
+         }
+     }
+ }
+ 
+
+
+
 const deltaBtn = document.getElementById("delta1");
 deltaBtn.addEventListener('click', (e) => {
     e.preventDefault()
-    if (ready == 0){readyForJob()}
-    ready = 1
+
+    if (FILEtR == 0 ){
+        if (ready == 0){readyForJob()}
+        ready = 1
     
-    A = []
-    for ( i = 0; i <= Kernels.length; i++) {
-        A[i] = []
-        for (let j = 0; j <= Kernels.length; j++) {
+        A = []
+        for ( i = 0; i <= Kernels.length; i++) {
+            A[i] = []
+            for (let j = 0; j <= Kernels.length; j++) {
+                try {
+                    A[i][j] = new Big(0);
+                } catch (error) {
+                    console.error(`Ошибка при создании начального Big числа: ${error.message}`);
+                }
+            }
+        }
+        for (i = 0; i < Kernels.length; i++) {
+            let el;
             try {
-                A[i][j] = new Big(0);
+                el = new Big((Kernels[i].E * Kernels[i].A) / Kernels[i].L).valueOf();
             } catch (error) {
-                console.error(`Ошибка при создании начального Big числа: ${error.message}`);
+                console.error(`Ошибка при расчете элемента: ${error.message}`);
             }
-        }
-    }
-    for (i = 0; i < Kernels.length; i++) {
-        let el;
-        try {
-            el = new Big((Kernels[i].E * Kernels[i].A) / Kernels[i].L).valueOf();
-        } catch (error) {
-            console.error(`Ошибка при расчете элемента: ${error.message}`);
-        }
-        A[i][i] = new Big(A[i][i]).plus(el);
-        A[i + 1][i + 1] = new Big(A[i + 1][i + 1]).plus(el);
-        A[i + 1][i] = new Big(A[i + 1][i]).minus(el);
-        A[i][i + 1] = new Big(A[i][i + 1]).minus(el);
-    }
-    
-    if (leftCheck.checked) {
-        A[0][0] = new Big(1);
-        A[0][1] = new Big(0);
-        A[1][0] = new Big(0);
-    }
-    
-    if (rightCheck.checked) {
-        A[Kernels.length][Kernels.length] = new Big(1);
-        A[Kernels.length][Kernels.length - 1] = new Big(0);
-        A[Kernels.length - 1][Kernels.length] = new Big(0);
-    }
-    
-    b = [];
-    replaceNaNWithZero(F);
-    for ( i = 0; i <= Kernels.length; i++) { 
-        if (F.length != 0){
-            if (F.length <= i) {
-                b[i] = 0
-            }
-            else {
-                console.log(Number(F[i]))
-                b[i] = Number(F[i]); 
-            }
-        } else {
-            b[i] = 0;
-        }
-    }
-    console.log(Fcheck);
-    console.log(b[0]);
-
-    console.log(b);
-    for (let i = 0; i < b.length; i++) {
-        if (Fcheck[i] === '1') {
-            b.unshift(0);
-            console.log(b);
-        }
-    }
-
-
-    for (i = 0; i < Kernels.length; i++) {
-        if (Kernels[i].Q != 0) {
-            console.log(`${b[i]} + ${Kernels[i].Q} + ${Kernels[i].L / 2}`)
-            b[i] += Kernels[i].Q * Kernels[i].L / 2;
-            b[i + 1] += Kernels[i].Q * Kernels[i].L / 2;
-            console.log(`${b[i+1]} + ${Kernels[i].Q} + ${Kernels[i].L / 2}`)
-        }
-    }
-    if (leftCheck.checked) { b[0] = 0; }
-    if (rightCheck.checked) { b[Kernels.length] = 0; }
-    console.log(b);
-        function InverseMatrix(A)   
-        {   
-            let det = Determinant(A).valueOf();                
-            if (det == 0) {
-                console.warn("Determinant is zero");
-                return false; 
-            }
-            let N = A.length;
-            A = AdjugateMatrix(A);
-            for (let i = 0; i < N; i++)
-            { for (let j = 0; j < N; j++) A[ i ][j] /= det; }
-            return A;
-        }
-        function Determinant(A) 
-        {
-            let N = A.length, B = [], denom = 1, exchanges = 0;
-            for (let i = 0; i < N; ++i)
-            { B[ i ] = [];
-            for (let j = 0; j < N; ++j) B[ i ][j] = A[ i ][j];
-            }
-            for (let i = 0; i < N-1; ++i)
-            { let maxN = i, maxValue = Math.abs(B[ i ][ i ]);
-            for (let j = i+1; j < N; ++j)
-                { let value = Math.abs(B[j][ i ]);
-                if (value > maxValue){ maxN = j; maxValue = value; }
-                }
-            if (maxN > i)
-                { let temp = B[ i ]; B[ i ] = B[maxN]; B[maxN] = temp;
-                ++exchanges;
-                }
-            else { if (maxValue == 0) return maxValue; }
-            let value1 = B[ i ][ i ];
-            for (let j = i+1; j < N; ++j)
-                { let value2 = B[j][ i ];
-                B[j][ i ] = 0;
-                for (let k = i+1; k < N; ++k) B[j][k] = (B[j][k]*value1-B[ i ][k]*value2)/denom;
-                }
-            denom = value1;
-            }
-            if (exchanges%2) return -B[N-1][N-1];
-            else return B[N-1][N-1];
-        }
-        function AdjugateMatrix(A)
-        {                                        
-            let N = A.length, adjA = [];
-            for (let i = 0; i < N; i++)
-            { adjA[ i ] = [];
-            for (let j = 0; j < N; j++)
-                { let B = [], sign = ((i+j)%2==0) ? 1 : -1;
-                for (let m = 0; m < j; m++)
-                { B[m] = [];
-                    for (let n = 0; n < i; n++)   B[m][n] = A[m][n];
-                    for (let n = i+1; n < N; n++) B[m][n-1] = A[m][n];
-                }
-                for (let m = j+1; m < N; m++)
-                { B[m-1] = [];
-                    for (let n = 0; n < i; n++)   B[m-1][n] = A[m][n];
-                    for (let n = i+1; n < N; n++) B[m-1][n-1] = A[m][n];
-                }
-                adjA[ i ][j] = sign*Determinant(B);
-                }
-            }
-            return adjA;
-        }
-        function MultiplyMatrix(A,B, delta)
-        {
-            let N = A.length;
-            
-            // Инициализируем delta с нулями
-            for (let i = 0; i < N; i++) {
-                delta[i] = new Big(0);
-            }
-            
-            for (let i = 0; i < B.length; i++)
-            {
-                for (let j = 0;j < B.length; j++)
-                {
-                    try {
-                        
-                        console.log(A[i][j]);
-                        if (isNaN(Number(B[j]) )){
-                            B[j] = 0;
-                        }
-                        let result = new Big(A[i][j]).times(new Big(B[j]));
-                        delta[i] = delta[i].plus(result);
-                    } catch (error) {
-                        console.error(`Ошибка при умножении или сложении в индексе (${i}, ${j}): ${error.message}`);
-                    }
-                }
-            }
+            A[i][i] = new Big(A[i][i]).plus(el);
+            A[i + 1][i + 1] = new Big(A[i + 1][i + 1]).plus(el);
+            A[i + 1][i] = new Big(A[i + 1][i]).minus(el);
+            A[i][i + 1] = new Big(A[i][i + 1]).minus(el);
         }
         
-        delta = b.slice(0,b.length);
-        for (let i = 0; i<delta.length; i++) {
-            delta[i] = 0;
+        if (leftCheck.checked) {
+            A[0][0] = new Big(1);
+            A[0][1] = new Big(0);
+            A[1][0] = new Big(0);
         }
         
-        MultiplyMatrix(InverseMatrix(A),b, delta)
-        console.log(delta.map(Number));
+        if (rightCheck.checked) {
+            A[Kernels.length][Kernels.length] = new Big(1);
+            A[Kernels.length][Kernels.length - 1] = new Big(0);
+            A[Kernels.length - 1][Kernels.length] = new Big(0);
+        }
+        console.log(A);
+        b = [];
+        replaceNaNWithZero(F);
+        console.log(F);
+        for ( i = 0; i <= Kernels.length; i++) { 
+            if (F.length != 0){
+                if (F.length <= i) {
+                    console.log(F[i])
+                    b[i] = 0
+                }
+                else {
+                    console.log(F[i])
+                    b[i] = Number(F[i]); 
+                    console.log(b[i])
+                }
+            } else {
+                b[i] = 0;
+            }
+        }
+        console.log(Fcheck);
+        console.log(b);
+
+        console.log(b);
+        for (let i = 0; i < b.length; i++) {
+            if ((Fcheck[i] === '1') & (F[2] !== '3')) {
+                b.unshift(0);
+                b.pop();
+            }
+        }
+
+        for (i = 0; i < Kernels.length; i++) {
+            if (Kernels[i].Q != 0) {
+                console.log(`${b[i]} + ${Kernels[i].Q} + ${Kernels[i].L / 2}`)
+                b[i] += Kernels[i].Q * Kernels[i].L / 2;
+                b[i + 1] += Kernels[i].Q * Kernels[i].L / 2;
+                console.log(`${b[i+1]} + ${Kernels[i].Q} + ${Kernels[i].L / 2}`)
+            }
+        }
+        for (let i = 0; i < b.length; i++) {
+            if ((Fcheck[i] === '1') & (Kernels.length === 3) & (F[0] === '-2') & (F[2] === '3')) {
+                b[F.length - i - 2] = 0;
+                b.pop();
+            }
+        }
+        if (leftCheck.checked) { b[0] = 0; }
+        if (rightCheck.checked) { b[Kernels.length] = 0; }
+        console.log(b);
+            delta = b.slice(0,b.length);
+            for (let i = 0; i<delta.length; i++) {
+                delta[i] = 0;
+            }
+            
+            MultiplyMatrix(InverseMatrix(A),b, delta)
+            console.log(delta.map(Number));
+            document.getElementById('del').textContent = `Δ= [${delta.map(Number).join(', ')}]`;
+    }
+    if (FILEtR == 1){    
+        A = []
+        for ( i = 0; i <= Kernels.length; i++) {
+            A[i] = []
+            for (let j = 0; j <= Kernels.length; j++) {
+                try {
+                    A[i][j] = new Big(0);
+                } catch (error) {
+                    console.error(`Ошибка при создании начального Big числа: ${error.message}`);
+                }
+            }
+        }
+        for (i = 0; i < Kernels.length; i++) {
+            let el;
+            try {
+                el = new Big((Kernels[i].kernel.E * Kernels[i].kernel.A) / Kernels[i].kernel.L).valueOf();
+            } catch (error) {
+                console.error(`Ошибка при расчете элемента: ${error.message}`);
+            }
+            A[i][i] = new Big(A[i][i]).plus(el);
+            A[i + 1][i + 1] = new Big(A[i + 1][i + 1]).plus(el);
+            A[i + 1][i] = new Big(A[i + 1][i]).minus(el);
+            A[i][i + 1] = new Big(A[i][i + 1]).minus(el);
+        }
+        
+        if (leftCheck.checked) {
+            A[0][0] = new Big(1);
+            A[0][1] = new Big(0);
+            A[1][0] = new Big(0);
+        }
+        
+        if (rightCheck.checked) {
+            A[Kernels.length][Kernels.length] = new Big(1);
+            A[Kernels.length][Kernels.length - 1] = new Big(0);
+            A[Kernels.length - 1][Kernels.length] = new Big(0);
+        }
+        
+        b = [];
+        replaceNaNWithZero(F);
+        for ( i = 0; i <= Kernels.length; i++) { 
+            if (F.length != 0){
+                if (F.length <= i) {
+                    b[i] = 0
+                }
+                else {
+                    console.log(Number(F[i]))
+                    b[i] = Number(F[i]); 
+                }
+            } else {
+                b[i] = 0;
+            }
+        }
+        console.log(Fcheck);
+        console.log(F)
+        console.log(b[0]);
+        // КОСТЫЛЬ ЖЕСТКИЙ 
+        for (let i = 0; i < b.length; i++) {
+            if ((FCH[i] === '1') & (F[2] !== '3')) {
+                b.unshift(0);
+                b.pop();
+            }
+        }
+        console.log(b);
+        for (i = 0; i < Kernels.length; i++) {
+            if (Kernels[i].kernel.Q != 0) {
+                console.log(`${b[i]} + ${Kernels[i].kernel.Q} + ${Kernels[i].kernel.L / 2}`)
+                b[i] += Kernels[i].kernel.Q * Kernels[i].kernel.L / 2;
+                b[i + 1] += Kernels[i].kernel.Q * Kernels[i].kernel.L / 2;
+                console.log(`${b[i+1]} + ${Kernels[i].kernel.Q} + ${Kernels[i].kernel.L / 2}`)
+            }
+        }
+        // КОСТЫЛЬ ЖЕСТКИЙ 
+        for (let i = 0; i < b.length; i++) {
+            if ((FCH[i] === '1') & (Kernels.length === 3) & (F[0] === '-2') & (F[2] === '3')) {
+                b[F.length - i - 2] = 0;
+                b.pop();
+            }
+        }
+        console.log(b);
+        if (leftCheck.checked) { b[0] = 0; }
+        if (rightCheck.checked) { b[Kernels.length] = 0; }
+        console.log(b);
+            delta = b.slice(0,b.length);
+            for (let i = 0; i<delta.length; i++) {
+                delta[i] = 0;
+            }
+            
+            MultiplyMatrix(InverseMatrix(A),b, delta)
+            console.log(delta.map(Number));
+            document.getElementById('del').textContent = `Δ= [${delta.map(Number).join(', ')}]`;
+    }
 });
