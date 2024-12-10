@@ -6,10 +6,16 @@
     <link href="style.css" rel="stylesheet">
     <link href="/bootstrap/bootstrap-grid.min.css" rel="stylesheet">
     <script src='/node_modules/big.js/big.js'></script>
+    <script src="/node_modules/html2canvas/dist/html2canvas.js"></script>
+    <script src="/node_modules/jspdf/dist//jspdf.umd.js"></script>
+    <script src="/node_modules/chart.js/dist/chart.umd.js"></script>
+    <script src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js">
+    </script>
+
     <title>Поверинов И.В.</title>
 </head>
 <body>
-    <main>
+    <main id="py">
         <section>
             <h2>Поверинов И.В. ИДБ-22-10</h2>
             <h2>Стержни</h2>
@@ -70,16 +76,25 @@
                 <button id="add-F">+</button>
             </form>
         </section>
-        <footer>
+        <section>
             <button id="delta1">Подсчитать дельту</button>
             <button id="draw-kernels">Нарисовать</button>
             <button id="Save">Сохранить</button>
             <button id="Load">Загрузить</button>
             <input id='filein' type="file"> 
-        </footer>
-        <canvas id="kernels-canvas" width="1600" height="500"></canvas>
-        <h1 id="del"> Δ= ?</h1>
+            <button id="pdf">Сохранить как PDF</button>
+        </section>
+        <section id='fibka'>
+            <canvas id="kernels-canvas" width="1170" height="500"></canvas>
+            <h1 id="del"> Δ= ?</h1>
+            <button id="NxIs">Подсчитать NX,UX,SIGX</button>
+            <button id="NxFind">Найти NX,UX,SIGX</button>
+            <button id="Dra">Нарисовать NX,UX,SIGX</button>
+            <button id="hick">Нарисовать график</button>
+        </section>
     </main>
     <script type='module' src="script.js"></script>
+    <script type="module" src='./pdf.js'> </script>
+    <script type="module" src='./CH.js'> </script>
 </body>
 </html>

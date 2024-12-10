@@ -1,8 +1,10 @@
 {
   "dependencies": {
     "big.js": "^6.2.2",
-    "file-saver": "^2.0.5"
+    "chart.js": "^4.4.7",
+    "file-saver": "^2.0.5",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^2.5.2"
   },
   "type": "module"
 }
-
